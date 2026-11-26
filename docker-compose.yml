@@ -1,0 +1,12 @@
+services:
+  authority-score:
+    build: .
+    restart: unless-stopped
+    environment:
+      D2I_SCORE_API_KEY: ${D2I_SCORE_API_KEY:?set D2I_SCORE_API_KEY in .env}
+    volumes:
+      # Folder holding scores.db. Swap releases with: mv scores.db.new scores.db (no restart needed)
+      - ./data:/data:ro
+    ports:
+      # Localhost only: put nginx/Caddy with HTTPS in front of it.
+      - "127.0.0.1:8000:8000"

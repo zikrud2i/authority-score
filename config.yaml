@@ -1,0 +1,38 @@
+# D2i Authority Score - pipeline + API configuration.
+# Paths are relative to this file's folder.
+
+# Common Crawl web graph release, e.g. "cc-main-2026-sep-oct-nov".
+# "auto" = newest release listed in https://index.commoncrawl.org/graphinfo.json
+release: auto
+
+data_dir: data            # downloads + working files (needs ~15 GB free)
+db_path: data/scores.db   # output read by the API
+
+# Domains with fewer unique linking domains than this are left out of the DB.
+# The API reports them as "not enough links yet". Lower = bigger DB.
+min_linking_domains: 2
+
+# Domain score:
+#   raw     = w_rank * s_rank + w_links * s_links          (0..1)
+#   s_rank  = 1 - log10(harmonic_centrality_position) / log10(total_domains)
+#   s_links = log10(1 + linking_domains) / log10(1 + max_linking_domains)
+#   score   = curve(raw), clamped to 1..100
+# The curve is a monotonic piecewise-linear map [raw, score]. It stretches the top of the
+# scale so major sites land in the 90s (as people expect from DA-style scores) while the
+# median domain stays around 8. It never changes which of two sites scores higher.
+# Tune with: python -m pipeline.calibrate   (prints raw values for anchor domains)
+score:
+  w_rank: 0.6
+  w_links: 0.4
+  curve:
+    - [0.00, 0]
+    - [0.30, 30]
+    - [0.50, 60]
+    - [0.65, 84]
+    - [0.75, 92]
+    - [0.85, 96]
+    - [1.00, 100]
+
+# Page score = domain score * factor for the URL's path depth
+# (index 0 = homepage, 1 = /a, 2 = /a/b, last value used for anything deeper).
+page_depth_factors: [1.0, 0.85, 0.75, 0.65]

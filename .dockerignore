@@ -1,0 +1,8 @@
+.venv
+data
+tests
+pipeline
+*.log
+.env
+.git
+__pycache__
