@@ -84,6 +84,7 @@ docker compose up -d --build       # serves ./data/scores.db on 127.0.0.1:8000
 ```
 
 Put nginx or Caddy with HTTPS in front of port 8000 on the server.
+Step-by-step for a free Oracle Cloud VM: [docs/deploy-oracle.md](docs/deploy-oracle.md).
 
 | Endpoint | Auth | Returns |
 |---|---|---|
